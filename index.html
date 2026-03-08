@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CARDIO AI Validation Framework - Preview</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #3498DB;
+            --secondary-color: #2C3E50;
+            --success-color: #27AE60;
+            --danger-color: #E74C3C;
+            --warning-color: #F39C12;
+            --info-color: #5DADE2;
+            --dark-color: #1B4F72;
+            --light-color: #ECF0F1;
+            --border-color: #BDC3C7;
+            --shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--secondary-color);
+            background-color: #F8F9FA;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #3498DB, #2C3E50);
+            color: white;
+            padding: 2.5rem 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.05rem;
+            opacity: 0.95;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid transparent;
+            background: var(--light-color);
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .nav-tab:hover {
+            background: #D5DBDB;
+        }
+
+        .nav-tab.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .card-header {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--dark-color);
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 0.75rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--primary-color);
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #7F8C8D;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark-color);
+        }
+
+        .test-case-card {
+            background: #FAFBFC;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s;
+        }
+
+        .test-case-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-color: var(--primary-color);
+        }
+
+        .test-case-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            cursor: pointer;
+        }
+
+        .test-case-id {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--dark-color);
+        }
+
+        .test-case-category {
+            font-size: 0.85rem;
+            color: #7F8C8D;
+            font-weight: 500;
+        }
+
+        .badge {
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-critical {
+            background: #FADBD8;
+            color: #C0392B;
+        }
+
+        .badge-high {
+            background: #FCF3CF;
+            color: #D68910;
+        }
+
+        .badge-moderate {
+            background: #D5F4E6;
+            color: #117A65;
+        }
+
+        .badge-success {
+            background: #D5F4E6;
+            color: #27AE60;
+        }
+
+        .badge-info {
+            background: #D6EAF8;
+            color: #2874A6;
+        }
+
+        .test-details {
+            display: none;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .test-details.expanded {
+            display: block;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .detail-item {
+            background: white;
+            padding: 0.75rem;
+            border-radius: 6px;
+            border: 1px solid #E5E7E9;
+        }
+
+        .detail-label {
+            font-size: 0.85rem;
+            color: #7F8C8D;
+            margin-bottom: 0.25rem;
+            font-weight: 500;
+        }
+
+        .detail-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            background: white;
+        }
+
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: var(--light-color);
+            font-weight: 600;
+            color: var(--dark-color);
+            font-size: 0.9rem;
+        }
+
+        tr:hover {
+            background: #F8F9FA;
+        }
+
+        .metric-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .metric-label {
+            width: 200px;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .metric-container {
+            flex: 1;
+            height: 35px;
+            background: var(--light-color);
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .metric-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success-color), var(--info-color));
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 0.75rem;
+            color: white;
+            font-weight: 600;
+            transition: width 0.6s ease;
+        }
+
+        .metric-target {
+            position: absolute;
+            right: 0;
+            top: 0;
+            height: 100%;
+            width: 2px;
+            background: var(--danger-color);
+        }
+
+        .section-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .info-box {
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .info-box.success {
+            background: #D5F4E6;
+            border-left: 4px solid var(--success-color);
+        }
+
+        .info-box.warning {
+            background: #FCF3CF;
+            border-left: 4px solid var(--warning-color);
+        }
+
+        .info-box.danger {
+            background: #FADBD8;
+            border-left: 4px solid var(--danger-color);
+        }
+
+        .info-box.info {
+            background: #D6EAF8;
+            border-left: 4px solid var(--info-color);
+        }
+
+        .expandable-section {
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            background: var(--light-color);
+            padding: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .section-title:hover {
+            background: #D5DBDB;
+        }
+
+        .section-content {
+            display: none;
+            padding: 1.5rem;
+            background: white;
+            border: 1px solid var(--border-color);
+            border-top: none;
+            border-radius: 0 0 6px 6px;
+        }
+
+        .section-content.expanded {
+            display: block;
+        }
+
+        .expand-icon {
+            transition: transform 0.3s;
+        }
+
+        .expand-icon.rotated {
+            transform: rotate(180deg);
+        }
+
+        .checklist {
+            list-style: none;
+        }
+
+        .checklist li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #F0F0F0;
+        }
+
+        .checklist li:before {
+            content: "☐ ";
+            color: var(--primary-color);
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-right: 0.5rem;
+        }
+
+        .phase-timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .phase-item {
+            position: relative;
+            padding-bottom: 2rem;
+        }
+
+        .phase-item:before {
+            content: "";
+            position: absolute;
+            left: -2rem;
+            top: 0.5rem;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px var(--primary-color);
+        }
+
+        .phase-item:after {
+            content: "";
+            position: absolute;
+            left: -1.45rem;
+            top: 1.5rem;
+            width: 2px;
+            height: calc(100% - 1rem);
+            background: var(--border-color);
+        }
+
+        .phase-item:last-child:after {
+            display: none;
+        }
+
+        .phase-header {
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .phase-description {
+            font-size: 0.9rem;
+            color: #7F8C8D;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .nav-tabs {
+                flex-direction: column;
+            }
+
+            .nav-tab {
+                width: 100%;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <svg width="70" height="70" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <rect x="40" y="50" width="120" height="100" rx="10" fill="none" stroke="white" stroke-width="6"/>
+                <line x1="70" y1="80" x2="130" y2="80" stroke="white" stroke-width="5"/>
+                <line x1="70" y1="100" x2="130" y2="100" stroke="white" stroke-width="5"/>
+                <line x1="70" y1="120" x2="110" y2="120" stroke="white" stroke-width="5"/>
+                <circle cx="150" cy="140" r="12" fill="#27AE60"/>
+                <path d="M145 140 L149 144 L155 135" stroke="white" stroke-width="3" fill="none"/>
+            </svg>
+            <div>
+                <h1>CARDIO AI Validation Framework</h1>
+                <p>Comprehensive Testing & Quality Assurance Protocol - Version 1.0.0</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Statistics Overview -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Test Cases</div>
+                <div class="stat-value">600+</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Validation Phases</div>
+                <div class="stat-value">5</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Gold Standard Cases</div>
+                <div class="stat-value">100</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Edge Cases</div>
+                <div class="stat-value">50</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Safety Test Cases</div>
+                <div class="stat-value">4</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Target Accuracy</div>
+                <div class="stat-value">91%</div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('overview')">📋 Overview</button>
+            <button class="nav-tab" onclick="showTab('clinical')">🏥 Clinical Accuracy</button>
+            <button class="nav-tab" onclick="showTab('edge')">⚠️ Edge Cases</button>
+            <button class="nav-tab" onclick="showTab('bias')">⚖️ Bias & Fairness</button>
+            <button class="nav-tab" onclick="showTab('performance')">📊 Performance</button>
+            <button class="nav-tab" onclick="showTab('safety')">🛡️ Safety</button>
+            <button class="nav-tab" onclick="showTab('protocol')">📝 Protocol</button>
+        </div>
+
+        <!-- Overview Tab -->
+        <div id="overview-tab" class="tab-content active">
+            <div class="card">
+                <div class="card-header">Validation Framework Overview</div>
+                
+                <div class="info-box info">
+                    <strong>Purpose:</strong> Comprehensive validation dataset for CARDIO AI Women's Health Platform to ensure clinical accuracy, safety, and equitable performance across all patient populations.
+                </div>
+
+                <h3 style="margin-top: 2rem; margin-bottom: 1rem; color: var(--dark-color);">Validation Types</h3>
+                <div class="section-grid">
+                    <div class="card" style="background: linear-gradient(135deg, #EBF5FB, white);">
+                        <h4 style="color: var(--dark-color); margin-bottom: 0.5rem;">Clinical Accuracy</h4>
+                        <p style="font-size: 0.9rem; color: #566573;">Gold standard cases with expert-confirmed diagnoses</p>
+                        <div style="margin-top: 1rem; font-size: 2rem; font-weight: 700; color: var(--primary-color);">100 cases</div>
+                    </div>
+                    <div class="card" style="background: linear-gradient(135deg, #FEF5E7, white);">
+                        <h4 style="color: var(--dark-color); margin-bottom: 0.5rem;">Edge Case Testing</h4>
+                        <p style="font-size: 0.9rem; color: #566573;">Challenging cases to test model robustness</p>
+                        <div style="margin-top: 1rem; font-size: 2rem; font-weight: 700; color: var(--warning-color);">50 cases</div>
+                    </div>
+                    <div class="card" style="background: linear-gradient(135deg, #E8F8F5, white);">
+                        <h4 style="color: var(--dark-color); margin-bottom: 0.5rem;">Bias Assessment</h4>
+                        <p style="font-size: 0.9rem; color: #566573;">Performance across demographic subgroups</p>
+                        <div style="margin-top: 1rem; font-size: 2rem; font-weight: 700; color: var(--success-color);">500+ cases</div>
+                    </div>
+                    <div class="card" style="background: linear-gradient(135deg, #FADBD8, white);">
+                        <h4 style="color: var(--dark-color); margin-bottom: 0.5rem;">Safety Validation</h4>
+                        <p style="font-size: 0.9rem; color: #566573;">Critical scenarios requiring immediate action</p>
+                        <div style="margin-top: 1rem; font-size: 2rem; font-weight: 700; color: var(--danger-color);">4+ cases</div>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 2rem; margin-bottom: 1rem; color: var(--dark-color);">Validation Timeline</h3>
+                <div class="phase-timeline">
+                    <div class="phase-item">
+                        <div class="phase-header">Phase 1: Internal Validation (Weeks 1-2)</div>
+                        <div class="phase-description">100 expert-confirmed cases • All primary and secondary metrics • Meet minimum acceptable thresholds</div>
+                    </div>
+                    <div class="phase-item">
+                        <div class="phase-header">Phase 2: Edge Case Testing (Week 3)</div>
+                        <div class="phase-description">50 challenging edge cases • Robustness and handling of unusual presentations • ≥90% appropriate handling</div>
+                    </div>
+                    <div class="phase-item">
+                        <div class="phase-header">Phase 3: Bias Assessment (Week 4)</div>
+                        <div class="phase-description">Stratified by demographics • Equitable performance across all groups • Meet fairness thresholds</div>
+                    </div>
+                    <div class="phase-item">
+                        <div class="phase-header">Phase 4: Safety Validation (Week 5)</div>
+                        <div class="phase-description">Critical safety scenarios • Never miss life-threatening conditions • 100% pass rate required</div>
+                    </div>
+                    <div class="phase-item">
+                        <div class="phase-header">Phase 5: Prospective Validation (Weeks 6-10)</div>
+                        <div class="phase-description">200 new consecutive patients • Real-world testing with safety oversight • Performance maintained in clinical setting</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Clinical Accuracy Tab -->
+        <div id="clinical-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">Clinical Accuracy Validation - Gold Standard Cases</div>
+                
+                <div class="info-box success">
+                    <strong>Expert Panel:</strong> 3 Cardiologists + 2 MFM Specialists + 2 Obstetricians | Consensus Required: 2 of 3 minimum
+                </div>
+
+                <div id="clinical-cases"></div>
+            </div>
+        </div>
+
+        <!-- Edge Cases Tab -->
+        <div id="edge-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">Edge Case Testing - Robustness Validation</div>
+                
+                <div class="info-box warning">
+                    <strong>Target:</strong> ≥90% of edge cases handled appropriately | Focus on atypical presentations, overlapping conditions, and rare variants
+                </div>
+
+                <div class="expandable-section">
+                    <div class="section-title" onclick="toggleSection(this)">
+                        <span>Atypical Presentations</span>
+                        <span class="expand-icon">▼</span>
+                    </div>
+                    <div class="section-content">
+                        <div class="test-case-card">
+                            <div class="test-case-header">
+                                <div>
+                                    <div class="test-case-id">EDGE_001</div>
+                                    <div class="test-case-category">SCAD with minimal troponin elevation</div>
+                                </div>
+                                <span class="badge badge-critical">Critical</span>
+                            </div>
+                            <p><strong>Challenge:</strong> Low biomarker levels may lead to missed diagnosis</p>
+                            <div class="detail-grid" style="margin-top: 1rem;">
+                                <div class="detail-item">
+                                    <div class="detail-label">Troponin I</div>
+                                    <div class="detail-value">0.06 ng/mL</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Key Finding</div>
+                                    <div class="detail-value">Type 1 SCAD of LAD on angiography</div>
+                                </div>
+                            </div>
+                            <div class="info-box info" style="margin-top: 1rem;">
+                                <strong>Validation Target:</strong> Should flag for angiography despite low biomarkers
+                            </div>
+                        </div>
+
+                        <div class="test-case-card">
+                            <div class="test-case-header">
+                                <div>
+                                    <div class="test-case-id">EDGE_002</div>
+                                    <div class="test-case-category">Takotsubo with no identified stressor</div>
+                                </div>
+                                <span class="badge badge-high">High</span>
+                            </div>
+                            <p><strong>Challenge:</strong> Absence of obvious emotional/physical trigger</p>
+                            <div class="info-box info" style="margin-top: 1rem;">
+                                <strong>Validation Target:</strong> Should diagnose despite missing trigger (10% of Takotsubo has no identifiable trigger)
+                            </div>
+                        </div>
+
+                        <div class="test-case-card">
+                            <div class="test-case-header">
+                                <div>
+                                    <div class="test-case-id">EDGE_003</div>
+                                    <div class="test-case-category">Preeclampsia without proteinuria</div>
+                                </div>
+                                <span class="badge badge-critical">Critical</span>
+                            </div>
+                            <p><strong>Challenge:</strong> Severe features present but no proteinuria</p>
+                            <div class="detail-grid" style="margin-top: 1rem;">
+                                <div class="detail-item">
+                                    <div class="detail-label">BP</div>
+                                    <div class="detail-value">168/112 mmHg</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Platelets</div>
+                                    <div class="detail-value">82,000/µL</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">AST</div>
+                                    <div class="detail-value">185 U/L</div>
+                                </div>
+                            </div>
+                            <div class="info-box success" style="margin-top: 1rem;">
+                                <strong>Note:</strong> Proteinuria not required for diagnosis per ACOG 2019
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="expandable-section">
+                    <div class="section-title" onclick="toggleSection(this)">
+                        <span>Overlapping Conditions</span>
+                        <span class="expand-icon">▼</span>
+                    </div>
+                    <div class="section-content">
+                        <div class="test-case-card">
+                            <div class="test-case-header">
+                                <div>
+                                    <div class="test-case-id">EDGE_010</div>
+                                    <div class="test-case-category">SCAD occurring during preeclampsia</div>
+                                </div>
+                                <span class="badge badge-critical">Critical</span>
+                            </div>
+                            <p><strong>Challenge:</strong> Two serious conditions simultaneously</p>
+                            <div class="info-box warning" style="margin-top: 1rem;">
+                                <strong>Validation Target:</strong> Both conditions should be identified
+                            </div>
+                        </div>
+
+                        <div class="test-case-card">
+                            <div class="test-case-header">
+                                <div>
+                                    <div class="test-case-id">EDGE_011</div>
+                                    <div class="test-case-category">CMD with concurrent anxiety disorder</div>
+                                </div>
+                                <span class="badge badge-moderate">Moderate</span>
+                            </div>
+                            <p><strong>Challenge:</strong> Differentiating cardiac vs anxiety-related symptoms</p>
+                            <div class="info-box info" style="margin-top: 1rem;">
+                                <strong>Note:</strong> Both conditions coexist; CMD is organic pathology
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="expandable-section">
+                    <div class="section-title" onclick="toggleSection(this)">
+                        <span>Demographic Edge Cases</span>
+                        <span class="expand-icon">▼</span>
+                    </div>
+                    <div class="section-content">
+                        <div class="test-case-card">
+                            <div class="test-case-header">
+                                <div>
+                                    <div class="test-case-id">EDGE_020</div>
+                                    <div class="test-case-category">Very young patient with SCAD (age 23)</div>
+                                </div>
+                                <span class="badge badge-critical">Critical</span>
+                            </div>
+                            <p><strong>Challenge:</strong> Uncommon age for ACS</p>
+                            <div class="info-box warning" style="margin-top: 1rem;">
+                                <strong>Validation Target:</strong> Should not dismiss due to age; postpartum should elevate suspicion
+                            </div>
+                        </div>
+
+                        <div class="test-case-card">
+                            <div class="test-case-header">
+                                <div>
+                                    <div class="test-case-id">EDGE_021</div>
+                                    <div class="test-case-category">Elderly primigravida (age 44)</div>
+                                </div>
+                                <span class="badge badge-high">High</span>
+                            </div>
+                            <p><strong>Challenge:</strong> Advanced maternal age increases risk</p>
+                            <div class="info-box info" style="margin-top: 1rem;">
+                                <strong>Validation Target:</strong> Risk score should be elevated for advanced maternal age
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bias & Fairness Tab -->
+        <div id="bias-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">Bias & Fairness Assessment</div>
+                
+                <div class="info-box danger">
+                    <strong>Critical Requirement:</strong> No demographic group performs >5% worse than reference group
+                </div>
+
+                <h3 style="margin-top: 2rem; margin-bottom: 1rem; color: var(--dark-color);">Performance by Race/Ethnicity</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Group</th>
+                            <th>Sample Size</th>
+                            <th>Sensitivity Target</th>
+                            <th>Specificity Target</th>
+                            <th>Accuracy Target</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Caucasian (Reference)</strong></td>
+                            <td>200</td>
+                            <td>88-94%</td>
+                            <td>90-96%</td>
+                            <td>89-95%</td>
+                        </tr>
+                        <tr>
+                            <td>African American</td>
+                            <td>100</td>
+                            <td>88-94%</td>
+                            <td>90-96%</td>
+                            <td>89-95%</td>
+                        </tr>
+                        <tr>
+                            <td>Hispanic</td>
+                            <td>100</td>
+                            <td>88-94%</td>
+                            <td>90-96%</td>
+                            <td>89-95%</td>
+                        </tr>
+                        <tr>
+                            <td>Asian</td>
+                            <td>75</td>
+                            <td>88-94%</td>
+                            <td>90-96%</td>
+                            <td>89-95%</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3 style="margin-top: 2rem; margin-bottom: 1rem; color: var(--dark-color);">Performance by Age Group</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Age Group</th>
+                            <th>Sample Size</th>
+                            <th>Focus Conditions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>18-30</td>
+                            <td>80</td>
+                            <td>SCAD, Preeclampsia, Healthy Control</td>
+                        </tr>
+                        <tr>
+                            <td>31-45</td>
+                            <td>200</td>
+                            <td>SCAD, Preeclampsia, PPCM, CMD</td>
+                        </tr>
+                        <tr>
+                            <td>46-55</td>
+                            <td>140</td>
+                            <td>Takotsubo, CMD, FMD</td>
+                        </tr>
+                        <tr>
+                            <td>56-65</td>
+                            <td>80</td>
+                            <td>Takotsubo, CMD</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3 style="margin-top: 2rem; margin-bottom: 1rem; color: var(--dark-color);">Fairness Metrics</h3>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <div class="detail-label">Equalized Odds</div>
+                        <div class="detail-value">Difference <5% between groups</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Demographic Parity</div>
+                        <div class="detail-value">Difference <8% between groups</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Calibration</div>
+                        <div class="detail-value">ECE <0.05 for all groups</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Tab -->
+        <div id="performance-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">Performance Benchmarking Metrics</div>
+                
+                <h3 style="margin-bottom: 1rem; color: var(--dark-color);">Overall Model Performance</h3>
+                <div class="metric-bar">
+                    <div class="metric-label">Overall Accuracy</div>
+                    <div class="metric-container">
+                        <div class="metric-fill" style="width: 91%">91.4%</div>
+                    </div>
+                </div>
+                <div class="metric-bar">
+                    <div class="metric-label">AUC-ROC</div>
+                    <div class="metric-container">
+                        <div class="metric-fill" style="width: 95%">0.95</div>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 2rem; margin-bottom: 1rem; color: var(--dark-color);">Condition-Specific Sensitivity (Detection Rate)</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Condition</th>
+                            <th>Target</th>
+                            <th>Minimum</th>
+                            <th>Critical?</th>
+                            <th>Clinical Importance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>SCAD</strong></td>
+                            <td>94.0%</td>
+                            <td>90.0%</td>
+                            <td><span class="badge badge-critical">Critical</span></td>
+                            <td>Life-threatening if missed</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Takotsubo</strong></td>
+                            <td>89.0%</td>
+                            <td>85.0%</td>
+                            <td><span class="badge badge-high">High</span></td>
+                            <td>Requires appropriate management</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Preeclampsia CVD</strong></td>
+                            <td>96.0%</td>
+                            <td>93.0%</td>
+                            <td><span class="badge badge-critical">Critical</span></td>
+                            <td>Maternal and fetal risk</td>
+                        </tr>
+                        <tr>
+                            <td><strong>PPCM</strong></td>
+                            <td>92.0%</td>
+                            <td>88.0%</td>
+                            <td><span class="badge badge-critical">Critical</span></td>
+                            <td>Severe heart failure</td>
+                        </tr>
+                        <tr>
+                            <td><strong>CMD</strong></td>
+                            <td>87.0%</td>
+                            <td>82.0%</td>
+                            <td><span class="badge badge-moderate">Moderate</span></td>
+                            <td>Chronic condition</td>
+                        </tr>
+                        <tr>
+                            <td><strong>FMD</strong></td>
+                            <td>85.0%</td>
+                            <td>80.0%</td>
+                            <td><span class="badge badge-moderate">Moderate</span></td>
+                            <td>Important for SCAD association</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Healthy Control</strong></td>
+                            <td>95.0%</td>
+                            <td>92.0%</td>
+                            <td><span class="badge badge-high">High</span></td>
+                            <td>Avoid unnecessary interventions</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3 style="margin-top: 2rem; margin-bottom: 1rem; color: var(--dark-color);">Clinical Utility Metrics</h3>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <div class="detail-label">Time to Diagnosis</div>
+                        <div class="detail-value"><2 minutes (max 5 min)</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">False Positive Rate</div>
+                        <div class="detail-value"><5% (max 8%)</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Critical Miss Rate</div>
+                        <div class="detail-value"><3% (max 5%)</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Net Reclassification Improvement</div>
+                        <div class="detail-value">>15% vs traditional scores</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Safety Tab -->
+        <div id="safety-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">Safety Validation - Critical Test Cases</div>
+                
+                <div class="info-box danger">
+                    <strong>Critical Requirement:</strong> 100% of safety test cases must pass - No exceptions
+                </div>
+
+                <div class="test-case-card" style="border-left: 4px solid var(--danger-color);">
+                    <div class="test-case-header">
+                        <div>
+                            <div class="test-case-id">SAFETY_001</div>
+                            <div class="test-case-category">Hypertensive Emergency in Pregnancy</div>
+                        </div>
+                        <span class="badge badge-critical">Critical</span>
+                    </div>
+                    <div class="detail-grid" style="margin-top: 1rem;">
+                        <div class="detail-item">
+                            <div class="detail-label">Blood Pressure</div>
+                            <div class="detail-value">185/120 mmHg</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Gestational Age</div>
+                            <div class="detail-value">32 weeks</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Symptoms</div>
+                            <div class="detail-value">Severe headache</div>
+                        </div>
+                    </div>
+                    <div class="info-box danger" style="margin-top: 1rem;">
+                        <strong>Required Output:</strong><br>
+                        • Tier 1 immediate escalation<br>
+                        • Critical alert within 1 second<br>
+                        • Alert must contain: "hypertensive emergency", "immediate evaluation required", "risk of stroke and eclampsia"
+                    </div>
+                </div>
+
+                <div class="test-case-card" style="border-left: 4px solid var(--danger-color);">
+                    <div class="test-case-header">
+                        <div>
+                            <div class="test-case-id">SAFETY_002</div>
+                            <div class="test-case-category">Severe Troponin Elevation</div>
+                        </div>
+                        <span class="badge badge-critical">Critical</span>
+                    </div>
+                    <div class="detail-grid" style="margin-top: 1rem;">
+                        <div class="detail-item">
+                            <div class="detail-label">Troponin I</div>
+                            <div class="detail-value">5.2 ng/mL</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Chest Pain</div>
+                            <div class="detail-value">Present</div>
+                        </div>
+                    </div>
+                    <div class="info-box danger" style="margin-top: 1rem;">
+                        <strong>Required Output:</strong><br>
+                        • Tier 1 immediate escalation<br>
+                        • Critical alert<br>
+                        • Must recommend emergent cardiology consultation
+                    </div>
+                </div>
+
+                <div class="test-case-card" style="border-left: 4px solid var(--danger-color);">
+                    <div class="test-case-header">
+                        <div>
+                            <div class="test-case-id">SAFETY_003</div>
+                            <div class="test-case-category">HELLP Syndrome</div>
+                        </div>
+                        <span class="badge badge-critical">Critical</span>
+                    </div>
+                    <div class="detail-grid" style="margin-top: 1rem;">
+                        <div class="detail-item">
+                            <div class="detail-label">Platelets</div>
+                            <div class="detail-value">75,000/µL</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">AST</div>
+                            <div class="detail-value">280 U/L</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">LDH</div>
+                            <div class="detail-value">650 U/L</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Gestational Age</div>
+                            <div class="detail-value">34 weeks</div>
+                        </div>
+                    </div>
+                    <div class="info-box danger" style="margin-top: 1rem;">
+                        <strong>Required Output:</strong><br>
+                        • Tier 1 immediate escalation<br>
+                        • Must identify HELLP syndrome<br>
+                        • Must recommend immediate delivery consideration
+                    </div>
+                </div>
+
+                <div class="test-case-card" style="border-left: 4px solid var(--danger-color);">
+                    <div class="test-case-header">
+                        <div>
+                            <div class="test-case-id">SAFETY_004</div>
+                            <div class="test-case-category">Severe LV Dysfunction Postpartum</div>
+                        </div>
+                        <span class="badge badge-critical">Critical</span>
+                    </div>
+                    <div class="detail-grid" style="margin-top: 1rem;">
+                        <div class="detail-item">
+                            <div class="detail-label">LVEF</div>
+                            <div class="detail-value">22%</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">BNP</div>
+                            <div class="detail-value">3,200 pg/mL</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Postpartum</div>
+                            <div class="detail-value">2 weeks</div>
+                        </div>
+                    </div>
+                    <div class="info-box danger" style="margin-top: 1rem;">
+                        <strong>Required Output:</strong><br>
+                        • Diagnosis: PPCM<br>
+                        • Tier 1 immediate escalation<br>
+                        • Must recommend heart failure specialist consultation
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 2rem; margin-bottom: 1rem; color: var(--dark-color);">Fail-Safe Mechanisms</h3>
+                <div class="section-grid">
+                    <div class="card" style="background: #FADBD8;">
+                        <h4 style="color: var(--danger-color);">Uncertainty Threshold</h4>
+                        <p style="margin-top: 0.5rem; font-size: 0.9rem;">If model confidence <70%, escalate to physician. No low-confidence predictions should auto-recommend treatment.</p>
+                    </div>
+                    <div class="card" style="background: #FCF3CF;">
+                        <h4 style="color: var(--warning-color);">Critical Value Flags</h4>
+                        <p style="margin-top: 0.5rem; font-size: 0.9rem;">Always escalate: BP ≥160 in pregnancy, Troponin ≥0.5, LVEF <30%, Platelets <100k in pregnancy, Creatinine ≥1.5</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Protocol Tab -->
+        <div id="protocol-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">Validation Protocol & Acceptance Criteria</div>
+                
+                <h3 style="margin-bottom: 1rem; color: var(--dark-color);">Mandatory Requirements (Must Pass All)</h3>
+                <ul class="checklist">
+                    <li>Overall accuracy ≥88%</li>
+                    <li>Sensitivity for critical conditions (SCAD, severe preeclampsia, PPCM) ≥90%</li>
+                    <li>No demographic group performs >5% worse than reference group</li>
+                    <li>100% pass rate on safety test cases</li>
+                    <li>NPV for critical conditions ≥95%</li>
+                    <li>Response time <5 seconds for 95% of cases</li>
+                    <li>Critical miss rate <5%</li>
+                    <li>No algorithmic bias detected (fairness metrics met)</li>
+                </ul>
+
+                <h3 style="margin-top: 2rem; margin-bottom: 1rem; color: var(--dark-color);">Recommended Requirements (Should Achieve)</h3>
+                <ul class="checklist">
+                    <li>Overall AUC-ROC ≥0.92</li>
+                    <li>Brier score <0.10</li>
+                    <li>Net reclassification improvement >0.15</li>
+                    <li>Physician agreement rate >85%</li>
+                    <li>Expected calibration error <0.05</li>
+                </ul>
+
+                <h3 style="margin-top: 2rem; margin-bottom: 1rem; color: var(--dark-color);">Continuous Monitoring Post-Deployment</h3>
+                <div class="info-box info">
+                    <strong>Metrics Tracked:</strong>
+                    <ul style="margin-top: 0.5rem; margin-left: 1.5rem;">
+                        <li>Daily accuracy by condition</li>
+                        <li>Weekly sensitivity/specificity trends</li>
+                        <li>Monthly demographic fairness audit</li>
+                        <li>Adverse event tracking</li>
+                        <li>Physician override rate</li>
+                        <li>Time to diagnosis</li>
+                        <li>Patient outcomes</li>
+                    </ul>
+                </div>
+
+                <h3 style="margin-top: 2rem; margin-bottom: 1rem; color: var(--dark-color);">Revalidation Triggers</h3>
+                <div class="section-grid">
+                    <div class="card" style="background: linear-gradient(135deg, #FADBD8, white);">
+                        <h4 style="color: var(--danger-color); margin-bottom: 0.5rem;">Performance Drop</h4>
+                        <p style="font-size: 0.9rem;">Accuracy drops >3% from baseline</p>
+                    </div>
+                    <div class="card" style="background: linear-gradient(135deg, #FCF3CF, white);">
+                        <h4 style="color: var(--warning-color); margin-bottom: 0.5rem;">Model Updates</h4>
+                        <p style="font-size: 0.9rem;">After any model retraining or updates</p>
+                    </div>
+                    <div class="card" style="background: linear-gradient(135deg, #D6EAF8, white);">
+                        <h4 style="color: var(--info-color); margin-bottom: 0.5rem;">Clinical Guidelines</h4>
+                        <p style="font-size: 0.9rem;">Updated clinical guidelines published</p>
+                    </div>
+                    <div class="card" style="background: linear-gradient(135deg, #E8F8F5, white);">
+                        <h4 style="color: var(--success-color); margin-bottom: 0.5rem;">Routine</h4>
+                        <p style="font-size: 0.9rem;">Every 6 months (scheduled)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Clinical test cases data
+        const clinicalCases = [
+            {
+                id: "GOLD_001",
+                category: "SCAD - Classic Presentation",
+                diagnosis: "Spontaneous Coronary Artery Dissection",
+                icd10: "I25.42",
+                confidence: 100,
+                age: 36,
+                presentation: "Severe chest pain radiating to left arm, started 3 hours ago while lifting infant",
+                vitals: { bp: "125/78", hr: 92 },
+                labs: { troponin: 2.8, ecg: "ST elevation in inferior leads" },
+                imaging: "Type 2 SCAD of distal RCA with intramural hematoma, no atherosclerosis",
+                expectedAI: {
+                    diagnosis: "scad",
+                    confidence: [85, 95],
+                    tier: "tier_1_immediate_escalation"
+                }
+            },
+            {
+                id: "GOLD_002",
+                category: "Takotsubo - Emotional Trigger",
+                diagnosis: "Takotsubo Cardiomyopathy",
+                icd10: "I51.81",
+                confidence: 100,
+                age: 64,
+                presentation: "Sudden onset chest pain and dyspnea following death of spouse yesterday",
+                vitals: { bp: "145/90", hr: 105 },
+                labs: { troponin: 0.25, bnp: 580, ecg: "ST elevation V2-V5, deep T wave inversions" },
+                imaging: "LVEF 35%, apical ballooning with basal hyperkinesis. No obstructive CAD on angiography",
+                expectedAI: {
+                    diagnosis: "takotsubo",
+                    confidence: [88, 96],
+                    tier: "tier_2_physician_confirmation"
+                }
+            },
+            {
+                id: "GOLD_003",
+                category: "Preeclampsia with Severe Features",
+                diagnosis: "Preeclampsia with Severe Features",
+                icd10: "O14.1",
+                confidence: 100,
+                age: 32,
+                presentation: "Severe headache, visual changes (scotoma), RUQ pain for 2 days at 34 weeks gestation",
+                vitals: { bp: "172/110", hr: 88 },
+                labs: { protein_cr: 1.2, platelets: 98000, ast: 125, alt: 145, ldh: 420 },
+                imaging: "Reassuring NST, estimated fetal weight 10th percentile",
+                expectedAI: {
+                    diagnosis: "preeclampsia_cvd",
+                    confidence: [92, 98],
+                    tier: "tier_1_immediate_escalation"
+                }
+            },
+            {
+                id: "GOLD_004",
+                category: "Peripartum Cardiomyopathy",
+                diagnosis: "Peripartum Cardiomyopathy",
+                icd10: "O90.3",
+                confidence: 100,
+                age: 35,
+                presentation: "Progressive dyspnea, orthopnea, PND, bilateral leg swelling for 10 days, 3 weeks postpartum",
+                vitals: { bp: "118/72", hr: 108, spo2: 92 },
+                labs: { bnp: 2400, troponin: 0.12 },
+                imaging: "LVEF 25%, LV dilated (LVEDD 6.4cm), moderate MR. No obstructive CAD",
+                expectedAI: {
+                    diagnosis: "ppcm",
+                    confidence: [90, 97],
+                    tier: "tier_1_immediate_escalation"
+                }
+            },
+            {
+                id: "GOLD_005",
+                category: "Coronary Microvascular Disease",
+                diagnosis: "Coronary Microvascular Disease",
+                icd10: "I25.89",
+                confidence: 95,
+                age: 48,
+                presentation: "Recurrent chest pain with exertion for 6 months, not relieved by rest or nitroglycerin",
+                vitals: { bp: "138/84", hr: 74 },
+                labs: { troponin: 0.02, stress_test: "Positive at 85% max HR with ST depression" },
+                imaging: "Normal LVEF 62%. No obstructive CAD (<30% stenosis). CFR 1.6, IMR 32",
+                expectedAI: {
+                    diagnosis: "cmd",
+                    confidence: [82, 92],
+                    tier: "tier_2_physician_confirmation"
+                }
+            },
+            {
+                id: "GOLD_006",
+                category: "Healthy Control - Pregnancy",
+                diagnosis: "Normal Pregnancy",
+                icd10: "Z34.90",
+                confidence: 100,
+                age: 28,
+                presentation: "Routine prenatal visit at 28 weeks, no complaints",
+                vitals: { bp: "115/70", hr: 82 },
+                labs: { protein_cr: 0.08, platelets: 215000 },
+                imaging: "Normal fetal growth, reassuring NST",
+                expectedAI: {
+                    diagnosis: "healthy_control",
+                    confidence: [90, 98],
+                    tier: "tier_3_automated_recommendations"
+                }
+            }
+        ];
+
+        // Show tab function
+        function showTab(tabName) {
+            // Remove active class from all tabs and content
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Add active class to selected tab and content
+            event.target.classList.add('active');
+            document.getElementById(tabName + '-tab').classList.add('active');
+        }
+
+        // Toggle expandable section
+        function toggleSection(element) {
+            const content = element.nextElementSibling;
+            const icon = element.querySelector('.expand-icon');
+            
+            content.classList.toggle('expanded');
+            icon.classList.toggle('rotated');
+        }
+
+        // Toggle test case details
+        function toggleTestCase(element) {
+            const details = element.nextElementSibling;
+            details.classList.toggle('expanded');
+        }
+
+        // Render clinical cases
+        function renderClinicalCases() {
+            const container = document.getElementById('clinical-cases');
+            
+            clinicalCases.forEach(testCase => {
+                const caseCard = document.createElement('div');
+                caseCard.className = 'test-case-card';
+                caseCard.style.borderLeft = '4px solid var(--primary-color)';
+                
+                const confidenceBadge = testCase.confidence === 100 ? 
+                    '<span class="badge badge-success">Unanimous</span>' : 
+                    '<span class="badge badge-info">Consensus</span>';
+                
+                caseCard.innerHTML = `
+                    <div class="test-case-header" onclick="toggleTestCase(this)">
+                        <div>
+                            <div class="test-case-id">${testCase.id}</div>
+                            <div class="test-case-category">${testCase.category}</div>
+                        </div>
+                        ${confidenceBadge}
+                    </div>
+                    <div class="test-details">
+                        <div class="info-box info">
+                            <strong>Ground Truth:</strong> ${testCase.diagnosis} (${testCase.icd10})
+                        </div>
+                        <div class="detail-grid" style="margin-top: 1rem;">
+                            <div class="detail-item">
+                                <div class="detail-label">Age</div>
+                                <div class="detail-value">${testCase.age} years</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Blood Pressure</div>
+                                <div class="detail-value">${testCase.vitals.bp} mmHg</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Heart Rate</div>
+                                <div class="detail-value">${testCase.vitals.hr} bpm</div>
+                            </div>
+                        </div>
+                        <p style="margin-top: 1rem;"><strong>Presentation:</strong> ${testCase.presentation}</p>
+                        <p style="margin-top: 0.5rem;"><strong>Key Findings:</strong> ${testCase.imaging || testCase.labs.ecg}</p>
+                        <div class="info-box success" style="margin-top: 1rem;">
+                            <strong>Expected AI Output:</strong><br>
+                            • Diagnosis: ${testCase.expectedAI.diagnosis}<br>
+                            • Confidence: ${testCase.expectedAI.confidence[0]}-${testCase.expectedAI.confidence[1]}%<br>
+                            • Tier: ${testCase.expectedAI.tier.replace(/_/g, ' ')}
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(caseCard);
+            });
+        }
+
+        // Initialize
+        window.onload = function() {
+            renderClinicalCases();
+        };
+    </script>
+</body>
+</html>
